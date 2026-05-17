@@ -1,0 +1,84 @@
+{# src/views/aluno/ficha.njk #}
+{% extends "../layout.njk" %}
+{% block content %}
+
+{% if msg %}<div class="alert alert-success">✅ {{ msg }}</div>{% endif %}
+{% if erro %}<div class="alert alert-danger">⚠ {{ erro }}</div>{% endif %}
+
+{% if ficha and ficha.estado === 'submetida' %}
+  <div class="alert alert-warning">⏳ A sua ficha está em análise pelos Serviços Académicos. Aguarde a decisão.</div>
+{% endif %}
+{% if ficha and ficha.estado === 'aprovada' %}
+  <div class="alert alert-success">🎉 A sua ficha foi aprovada! Já pode submeter um pedido de matrícula.</div>
+{% endif %}
+{% if ficha and ficha.estado === 'rejeitada' %}
+  <div class="alert alert-danger">❌ A sua ficha foi rejeitada. Motivo: <strong>{{ ficha.observacoes or 'Não especificado.' }}</strong> Corrija os dados e volte a submeter.</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">Dados Pessoais e Académicos</div>
+  <div class="card-body">
+    {% if podeEditar %}
+    <form method="POST" action="/aluno/ficha" enctype="multipart/form-data">
+    {% endif %}
+
+    <div class="form-grid">
+      <div class="field span-2">
+        <label>Nome Completo *</label>
+        <input type="text" name="nome_completo" value="{{ ficha.nomeCompleto if ficha else '' }}" {{ 'readonly' if not podeEditar }} required>
+      </div>
+      <div class="field">
+        <label>Data de Nascimento</label>
+        <input type="date" name="data_nascimento"
+          value="{{ ficha.dataNascimento | dateFmt if ficha and ficha.dataNascimento else '' }}"
+          {{ 'readonly' if not podeEditar }}>
+      </div>
+      <div class="field">
+        <label>NIF</label>
+        <input type="text" name="nif" maxlength="20" value="{{ ficha.nif if ficha else '' }}" {{ 'readonly' if not podeEditar }}>
+      </div>
+      <div class="field">
+        <label>Telefone</label>
+        <input type="text" name="telefone" maxlength="20" value="{{ ficha.telefone if ficha else '' }}" {{ 'readonly' if not podeEditar }}>
+      </div>
+      <div class="field">
+        <label>Curso *</label>
+        {% if podeEditar %}
+        <select name="curso_id" required>
+          <option value="">— Selecione —</option>
+          {% for c in cursos %}
+            <option value="{{ c._id }}" {{ 'selected' if ficha and ficha.cursoId and ficha.cursoId._id.toString() === c._id.toString() }}>{{ c.nome }}</option>
+          {% endfor %}
+        </select>
+        {% else %}
+          <input type="text" value="{{ ficha.cursoId.nome if ficha and ficha.cursoId else '—' }}" readonly>
+        {% endif %}
+      </div>
+      <div class="field span-2">
+        <label>Morada</label>
+        <input type="text" name="morada" value="{{ ficha.morada if ficha else '' }}" {{ 'readonly' if not podeEditar }}>
+      </div>
+      <div class="field">
+        <label>Foto (JPG/PNG, máx. 2 MB)</label>
+        {% if podeEditar %}
+          <input type="file" name="foto" accept=".jpg,.jpeg,.png">
+        {% endif %}
+        {% if ficha and ficha.foto %}
+          <div class="foto-preview mt-1"><img src="/{{ ficha.foto }}" alt="Foto" class="avatar-preview"></div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if podeEditar %}
+    <div class="form-actions">
+      <button type="submit" name="acao" value="guardar" class="btn btn-secondary">💾 Guardar Rascunho</button>
+      <button type="submit" name="acao" value="submeter" class="btn btn-primary"
+        onclick="return confirm('Confirma a submissão da ficha? Não poderá editar enquanto estiver em análise.')">
+        📨 Submeter Ficha
+      </button>
+    </div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

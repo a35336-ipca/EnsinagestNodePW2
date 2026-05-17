@@ -1,0 +1,106 @@
+{# src/views/gestor/cursos.njk #}
+{% extends "../layout.njk" %}
+{% block content %}
+
+{% if msg === 'ok' %}<div class="alert alert-success">✅ Operação realizada com sucesso.</div>{% endif %}
+{% if erro %}<div class="alert alert-danger">⚠ Verifique os dados introduzidos.</div>{% endif %}
+
+<div class="two-col-layout">
+  <div>
+    <div class="card">
+      <div class="card-header">Novo Curso</div>
+      <div class="card-body">
+        <form method="POST" action="/gestor/cursos">
+          <input type="hidden" name="acao" value="criar">
+          <div class="field">
+            <label>Nome do Curso *</label>
+            <input type="text" name="nome" required placeholder="Ex: Engenharia Informática">
+          </div>
+          <div class="field">
+            <label>Descrição</label>
+            <textarea name="descricao" rows="2" placeholder="Breve descrição do curso..."></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">➕ Criar Curso</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-header">Cursos Existentes</div>
+      <div class="card-body p-0">
+        {% if cursos.length === 0 %}
+          <div class="empty-state">Nenhum curso criado.</div>
+        {% else %}
+        <table class="table">
+          <thead>
+            <tr><th>Nome</th><th>Descrição</th><th>Estado</th><th>Ações</th></tr>
+          </thead>
+          <tbody>
+            {% for c in cursos %}
+            <tr>
+              <td><strong>{{ c.nome }}</strong></td>
+              <td class="text-muted">{{ c.descricao or '—' }}</td>
+              <td><span class="badge {{ 'badge-aprovada' if c.ativo else 'badge-rejeitada' }}">{{ 'Ativo' if c.ativo else 'Inativo' }}</span></td>
+              <td>
+                <button class="btn btn-sm btn-secondary" onclick="abrirEditar('{{ c._id }}','{{ c.nome | replace("'","\\'")|safe }}','{{ c.descricao | replace("'","\\'")|safe }}')">✏️</button>
+                {% if c.ativo %}
+                <form method="POST" action="/gestor/cursos" style="display:inline">
+                  <input type="hidden" name="acao" value="desativar">
+                  <input type="hidden" name="id" value="{{ c._id }}">
+                  <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Desativar este curso?')">🚫</button>
+                </form>
+                {% else %}
+                <form method="POST" action="/gestor/cursos" style="display:inline">
+                  <input type="hidden" name="acao" value="ativar">
+                  <input type="hidden" name="id" value="{{ c._id }}">
+                  <button type="submit" class="btn btn-sm btn-success">✅</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Editar -->
+<div id="modal-editar" class="modal hidden">
+  <div class="modal-backdrop" onclick="fecharModal()"></div>
+  <div class="modal-box">
+    <div class="modal-header">✏️ Editar Curso</div>
+    <form method="POST" action="/gestor/cursos">
+      <input type="hidden" name="acao" value="editar">
+      <input type="hidden" name="id" id="edit-id">
+      <div class="field mt-1">
+        <label>Nome *</label>
+        <input type="text" name="nome" id="edit-nome" required>
+      </div>
+      <div class="field">
+        <label>Descrição</label>
+        <textarea name="descricao" id="edit-desc" rows="2"></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+function abrirEditar(id, nome, desc) {
+  document.getElementById('edit-id').value = id;
+  document.getElementById('edit-nome').value = nome;
+  document.getElementById('edit-desc').value = desc;
+  document.getElementById('modal-editar').classList.remove('hidden');
+}
+function fecharModal() { document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden')); }
+</script>
+{% endblock %}

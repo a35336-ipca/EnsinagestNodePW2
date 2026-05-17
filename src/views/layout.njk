@@ -1,0 +1,64 @@
+{# src/views/layout.njk — Layout base autenticado #}
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ pageTitle }} — EnsinaGest</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="app-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="lm">EG</div>
+      <span>EnsinaGest</span>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-name">{{ nomeUser }}</div>
+      <div class="user-role">
+        {% if perfil === 'gestor' %}Gestor Pedagógico
+        {% elif perfil === 'funcionario' %}Serviços Académicos
+        {% elif perfil === 'aluno' %}Aluno
+        {% else %}{{ perfil }}{% endif %}
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      {% if perfil === 'aluno' %}
+        <div class="nav-section-title">Área do Aluno</div>
+        <div class="nav-item"><a href="/aluno/dashboard"><span class="icon">🏠</span> Dashboard</a></div>
+        <div class="nav-item"><a href="/aluno/ficha"><span class="icon">📋</span> Minha Ficha</a></div>
+        <div class="nav-item"><a href="/aluno/matricula"><span class="icon">📝</span> Pedido de Matrícula</a></div>
+        <div class="nav-item"><a href="/aluno/estado"><span class="icon">🔍</span> Estado dos Pedidos</a></div>
+      {% elif perfil === 'funcionario' %}
+        <div class="nav-section-title">Serviços Académicos</div>
+        <div class="nav-item"><a href="/funcionario/dashboard"><span class="icon">🏠</span> Dashboard</a></div>
+        <div class="nav-item"><a href="/funcionario/matriculas"><span class="icon">📋</span> Matrículas</a></div>
+        <div class="nav-item"><a href="/funcionario/pautas"><span class="icon">📊</span> Pautas</a></div>
+      {% elif perfil === 'gestor' %}
+        <div class="nav-section-title">Gestão Pedagógica</div>
+        <div class="nav-item"><a href="/gestor/dashboard"><span class="icon">🏠</span> Dashboard</a></div>
+        <div class="nav-item"><a href="/gestor/cursos"><span class="icon">🎓</span> Cursos</a></div>
+        <div class="nav-item"><a href="/gestor/ucs"><span class="icon">📚</span> Unidades Curriculares</a></div>
+        <div class="nav-item"><a href="/gestor/plano"><span class="icon">🗓️</span> Planos de Estudo</a></div>
+        <div class="nav-item"><a href="/gestor/fichas"><span class="icon">👤</span> Fichas de Aluno</a></div>
+      {% endif %}
+    </nav>
+    <div class="sidebar-footer">
+      <a href="/logout">⬅️ Terminar Sessão</a>
+    </div>
+  </aside>
+  <!-- Main -->
+  <div class="main-content">
+    <div class="topbar">
+      <h2>{{ pageTitle }}</h2>
+    </div>
+    <div class="page-content">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+<script src="/js/main.js"></script>
+</body>
+</html>

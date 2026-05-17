@@ -1,0 +1,85 @@
+{# src/views/funcionario/matriculas.njk #}
+{% extends "../layout.njk" %}
+{% block content %}
+
+{% if msg %}<div class="alert alert-success">✅ Operação realizada com sucesso.</div>{% endif %}
+
+<div class="filter-tabs mb-2">
+  <a href="?estado=pendente"  class="tab {{ 'active' if filtro === 'pendente' }}">⏳ Pendentes</a>
+  <a href="?estado=aprovado"  class="tab {{ 'active' if filtro === 'aprovado' }}">✅ Aprovados</a>
+  <a href="?estado=rejeitado" class="tab {{ 'active' if filtro === 'rejeitado' }}">❌ Rejeitados</a>
+  <a href="?estado=todos"     class="tab {{ 'active' if filtro === 'todos' }}">📋 Todos</a>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    {% if pedidos.length === 0 %}
+      <div class="empty-state">Não existem pedidos com este filtro.</div>
+    {% else %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Aluno</th>
+          <th>Email</th>
+          <th>Curso</th>
+          <th>Ano Letivo</th>
+          <th>Estado</th>
+          <th>Data</th>
+          {% if filtro === 'pendente' or filtro === 'todos' %}<th>Ação</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pedidos %}
+        <tr>
+          <td>{{ p.utilizadorId.nome if p.utilizadorId else '—' }}</td>
+          <td>{{ p.utilizadorId.email if p.utilizadorId else '—' }}</td>
+          <td>{{ p.cursoId.nome if p.cursoId else '—' }}</td>
+          <td>{{ p.anoLetivo }}</td>
+          <td><span class="badge badge-{{ p.estado }}">{{ p.estado | capitalize }}</span></td>
+          <td>{{ p.criadoEm | dateFmt }}</td>
+          {% if filtro === 'pendente' or filtro === 'todos' %}
+          <td>
+            {% if p.estado === 'pendente' %}
+            <button class="btn btn-sm btn-success" onclick="abrirDecisao('{{ p._id }}', 'aprovado')">Aprovar</button>
+            <button class="btn btn-sm btn-danger"  onclick="abrirDecisao('{{ p._id }}', 'rejeitado')">Rejeitar</button>
+            {% else %}—{% endif %}
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Modal decisão -->
+<div id="modal-decisao" class="modal hidden">
+  <div class="modal-backdrop" onclick="fecharModal()"></div>
+  <div class="modal-box">
+    <div class="modal-header" id="modal-titulo">Decisão</div>
+    <form method="POST" action="/funcionario/matriculas">
+      <input type="hidden" name="pedido_id" id="modal-id">
+      <input type="hidden" name="acao"      id="modal-acao">
+      <div class="field mt-1">
+        <label>Observações (opcional)</label>
+        <textarea name="observacoes" rows="3" placeholder="Motivo da decisão..."></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" id="modal-btn">Confirmar</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+function abrirDecisao(id, acao) {
+  document.getElementById('modal-id').value = id;
+  document.getElementById('modal-acao').value = acao;
+  document.getElementById('modal-titulo').textContent = acao === 'aprovado' ? '✅ Aprovar Matrícula' : '❌ Rejeitar Matrícula';
+  document.getElementById('modal-btn').textContent = acao === 'aprovado' ? 'Aprovar' : 'Rejeitar';
+  document.getElementById('modal-decisao').classList.remove('hidden');
+}
+function fecharModal() { document.getElementById('modal-decisao').classList.add('hidden'); }
+</script>
+{% endblock %}

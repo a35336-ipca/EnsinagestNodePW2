@@ -1,0 +1,47 @@
+{# src/views/aluno/matricula.njk #}
+{% extends "../layout.njk" %}
+{% block content %}
+
+{% if msg %}<div class="alert alert-success">✅ {{ msg }}</div>{% endif %}
+{% if erro %}<div class="alert alert-danger">⚠ {{ erro }}</div>{% endif %}
+
+{% if not fichaAprovada %}
+<div class="card">
+  <div class="card-body text-center py-3">
+    <p class="text-muted mb-2">🔒 Para submeter um pedido de matrícula precisa de ter a ficha de aluno <strong>aprovada</strong>.</p>
+    <a href="/aluno/ficha" class="btn btn-primary">Ir para a Minha Ficha</a>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="card-header">Novo Pedido de Matrícula</div>
+  <div class="card-body">
+    <form method="POST" action="/aluno/matricula">
+      <div class="form-grid">
+        <div class="field">
+          <label>Curso *</label>
+          <select name="curso_id" required>
+            <option value="">— Selecione —</option>
+            {% for c in cursos %}
+              <option value="{{ c._id }}">{{ c.nome }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label>Ano Letivo *</label>
+          <select name="ano_letivo" required>
+            <option value="">— Selecione —</option>
+            <option value="2024/2025">2024/2025</option>
+            <option value="2025/2026" selected>2025/2026</option>
+            <option value="2026/2027">2026/2027</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">📨 Submeter Pedido</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

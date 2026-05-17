@@ -1,0 +1,81 @@
+{# src/views/gestor/fichas.njk #}
+{% extends "../layout.njk" %}
+{% block content %}
+
+{% if msg === 'ok' %}<div class="alert alert-success">✅ Operação realizada com sucesso.</div>{% endif %}
+
+<div class="filter-tabs mb-2">
+  <a href="?estado=submetida"  class="tab {{ 'active' if filtro === 'submetida' }}">⏳ Pendentes</a>
+  <a href="?estado=aprovada"   class="tab {{ 'active' if filtro === 'aprovada' }}">✅ Aprovadas</a>
+  <a href="?estado=rejeitada"  class="tab {{ 'active' if filtro === 'rejeitada' }}">❌ Rejeitadas</a>
+  <a href="?estado=todos"      class="tab {{ 'active' if filtro === 'todos' }}">📋 Todas</a>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    {% if fichas.length === 0 %}
+      <div class="empty-state">Nenhuma ficha com este estado.</div>
+    {% else %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Aluno</th><th>Curso</th><th>NIF</th><th>Estado</th><th>Atualizado</th>
+          {% if filtro === 'submetida' or filtro === 'todos' %}<th>Ação</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in fichas %}
+        <tr>
+          <td>
+            <strong>{{ f.nomeCompleto }}</strong><br>
+            <small class="text-muted">{{ f.utilizadorId.email if f.utilizadorId else '' }}</small>
+          </td>
+          <td>{{ f.cursoId.nome if f.cursoId else '—' }}</td>
+          <td>{{ f.nif or '—' }}</td>
+          <td><span class="badge badge-{{ f.estado }}">{{ f.estado | capitalize }}</span></td>
+          <td>{{ f.atualizadoEm | dateFmt }}</td>
+          {% if filtro === 'submetida' or filtro === 'todos' %}
+          <td>
+            {% if f.estado === 'submetida' %}
+            <button class="btn btn-sm btn-success" onclick="abrirDecisao('{{ f._id }}','aprovada')">Aprovar</button>
+            <button class="btn btn-sm btn-danger"  onclick="abrirDecisao('{{ f._id }}','rejeitada')">Rejeitar</button>
+            {% else %}—{% endif %}
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+</div>
+
+<div id="modal-decisao" class="modal hidden">
+  <div class="modal-backdrop" onclick="fecharModal()"></div>
+  <div class="modal-box">
+    <div class="modal-header" id="modal-titulo">Decisão</div>
+    <form method="POST" action="/gestor/fichas">
+      <input type="hidden" name="ficha_id" id="modal-id">
+      <input type="hidden" name="acao"     id="modal-acao">
+      <div class="field mt-1">
+        <label>Observações (motivo de rejeição, se aplicável)</label>
+        <textarea name="observacoes" rows="3"></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" id="modal-btn">Confirmar</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+function abrirDecisao(id, acao) {
+  document.getElementById('modal-id').value = id;
+  document.getElementById('modal-acao').value = acao;
+  document.getElementById('modal-titulo').textContent = acao === 'aprovada' ? '✅ Aprovar Ficha' : '❌ Rejeitar Ficha';
+  document.getElementById('modal-btn').textContent = acao === 'aprovada' ? 'Aprovar' : 'Rejeitar';
+  document.getElementById('modal-decisao').classList.remove('hidden');
+}
+function fecharModal() { document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden')); }
+</script>
+{% endblock %}

@@ -1,0 +1,107 @@
+{# src/views/gestor/ucs.njk #}
+{% extends "../layout.njk" %}
+{% block content %}
+
+{% if msg === 'ok' %}<div class="alert alert-success">✅ Operação realizada com sucesso.</div>{% endif %}
+{% if erro === 'codigo_duplicado' %}<div class="alert alert-danger">⚠ Já existe uma UC com este código.</div>
+{% elif erro %}<div class="alert alert-danger">⚠ Preencha todos os campos obrigatórios.</div>{% endif %}
+
+<div class="two-col-layout">
+  <div>
+    <div class="card">
+      <div class="card-header">Nova Unidade Curricular</div>
+      <div class="card-body">
+        <form method="POST" action="/gestor/ucs">
+          <input type="hidden" name="acao" value="criar">
+          <div class="field">
+            <label>Nome *</label>
+            <input type="text" name="nome" required placeholder="Ex: Programação Web I">
+          </div>
+          <div class="field">
+            <label>Código *</label>
+            <input type="text" name="codigo" required placeholder="Ex: PW1" style="text-transform:uppercase">
+          </div>
+          <div class="field">
+            <label>Créditos ECTS</label>
+            <input type="number" name="creditos" min="0" max="30" step="0.5" placeholder="6">
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">➕ Criar UC</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-header">Unidades Curriculares</div>
+      <div class="card-body p-0">
+        {% if ucs.length === 0 %}
+          <div class="empty-state">Nenhuma UC criada.</div>
+        {% else %}
+        <table class="table">
+          <thead>
+            <tr><th>Nome</th><th>Código</th><th>ECTS</th><th>Estado</th><th>Ações</th></tr>
+          </thead>
+          <tbody>
+            {% for u in ucs %}
+            <tr>
+              <td>{{ u.nome }}</td>
+              <td><code>{{ u.codigo }}</code></td>
+              <td>{{ u.creditos if u.creditos else '—' }}</td>
+              <td><span class="badge {{ 'badge-aprovada' if u.ativo else 'badge-rejeitada' }}">{{ 'Ativo' if u.ativo else 'Inativo' }}</span></td>
+              <td>
+                <button class="btn btn-sm btn-secondary" onclick="abrirEditar('{{ u._id }}','{{ u.nome | replace("'","\\'")|safe }}','{{ u.codigo }}','{{ u.creditos or "" }}')">✏️</button>
+                {% if u.ativo %}
+                <form method="POST" action="/gestor/ucs" style="display:inline">
+                  <input type="hidden" name="acao" value="desativar">
+                  <input type="hidden" name="id" value="{{ u._id }}">
+                  <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Desativar?')">🚫</button>
+                </form>
+                {% else %}
+                <form method="POST" action="/gestor/ucs" style="display:inline">
+                  <input type="hidden" name="acao" value="ativar">
+                  <input type="hidden" name="id" value="{{ u._id }}">
+                  <button type="submit" class="btn btn-sm btn-success">✅</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-editar" class="modal hidden">
+  <div class="modal-backdrop" onclick="fecharModal()"></div>
+  <div class="modal-box">
+    <div class="modal-header">✏️ Editar Unidade Curricular</div>
+    <form method="POST" action="/gestor/ucs">
+      <input type="hidden" name="acao" value="editar">
+      <input type="hidden" name="id" id="edit-id">
+      <div class="field mt-1"><label>Nome *</label><input type="text" name="nome" id="edit-nome" required></div>
+      <div class="field"><label>Código *</label><input type="text" name="codigo" id="edit-codigo" required style="text-transform:uppercase"></div>
+      <div class="field"><label>Créditos ECTS</label><input type="number" name="creditos" id="edit-creditos" min="0" max="30" step="0.5"></div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+function abrirEditar(id, nome, codigo, creditos) {
+  document.getElementById('edit-id').value = id;
+  document.getElementById('edit-nome').value = nome;
+  document.getElementById('edit-codigo').value = codigo;
+  document.getElementById('edit-creditos').value = creditos;
+  document.getElementById('modal-editar').classList.remove('hidden');
+}
+function fecharModal() { document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden')); }
+</script>
+{% endblock %}

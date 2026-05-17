@@ -1,0 +1,107 @@
+{# src/views/gestor/plano.njk #}
+{% extends "../layout.njk" %}
+{% block content %}
+
+{% if msg === 'ok' %}<div class="alert alert-success">✅ Operação realizada com sucesso.</div>{% endif %}
+{% if erro === 'duplicado' %}<div class="alert alert-danger">⚠ Essa UC já está neste plano.</div>
+{% elif erro %}<div class="alert alert-danger">⚠ Verifique os campos.</div>{% endif %}
+
+<!-- Seletor de curso -->
+<div class="card mb-2">
+  <div class="card-body">
+    <form method="GET" action="/gestor/plano" class="inline-form">
+      <label><strong>Curso:</strong></label>
+      <select name="curso" onchange="this.form.submit()">
+        {% for c in cursos %}
+          <option value="{{ c._id }}" {{ 'selected' if c._id.toString() === cursoId }}>{{ c.nome }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+</div>
+
+<div class="two-col-layout">
+  <!-- Plano atual -->
+  <div>
+    <div class="card">
+      <div class="card-header">Plano de Estudos — {{ cursoNome }}</div>
+      <div class="card-body p-0">
+        {% if not grupos or grupos | length === 0 %}
+          <div class="empty-state">Nenhuma UC adicionada a este curso.</div>
+        {% else %}
+          {% for ano, semestres in grupos %}
+            <div class="plano-ano">
+              <div class="plano-ano-title">{{ ano }}º Ano</div>
+              {% for sem, ucsLista in semestres %}
+              <div class="plano-semestre">
+                <div class="plano-sem-title">{{ sem }}º Semestre</div>
+                <table class="table">
+                  <thead><tr><th>UC</th><th>Código</th><th>ECTS</th><th></th></tr></thead>
+                  <tbody>
+                    {% for p in ucsLista %}
+                    <tr>
+                      <td>{{ p.ucId.nome }}</td>
+                      <td><code>{{ p.ucId.codigo }}</code></td>
+                      <td>{{ p.ucId.creditos or '—' }}</td>
+                      <td>
+                        <form method="POST" action="/gestor/plano" style="display:inline">
+                          <input type="hidden" name="acao" value="remover">
+                          <input type="hidden" name="plano_id" value="{{ p._id }}">
+                          <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Remover?')">🗑️</button>
+                        </form>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              {% endfor %}
+            </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Adicionar UC -->
+  <div>
+    <div class="card">
+      <div class="card-header">Adicionar UC ao Plano</div>
+      <div class="card-body">
+        <form method="POST" action="/gestor/plano">
+          <input type="hidden" name="acao" value="adicionar">
+          <input type="hidden" name="curso_id" value="{{ cursoId }}">
+          <div class="field">
+            <label>Unidade Curricular *</label>
+            <select name="uc_id" required>
+              <option value="">— Selecione —</option>
+              {% for u in ucs %}
+                <option value="{{ u._id }}">{{ u.nome }} ({{ u.codigo }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label>Ano *</label>
+            <select name="ano" required>
+              <option value="1">1º Ano</option>
+              <option value="2">2º Ano</option>
+              <option value="3">3º Ano</option>
+              <option value="4">4º Ano</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Semestre *</label>
+            <select name="semestre" required>
+              <option value="1">1º Semestre</option>
+              <option value="2">2º Semestre</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">➕ Adicionar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

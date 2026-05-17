@@ -1,0 +1,54 @@
+{# src/views/gestor/dashboard.njk #}
+{% extends "../layout.njk" %}
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon">🎓</div>
+    <div class="stat-body">
+      <div class="stat-label">Cursos Ativos</div>
+      <div class="stat-value">{{ cursos }}</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">📚</div>
+    <div class="stat-body">
+      <div class="stat-label">Unidades Curriculares</div>
+      <div class="stat-value">{{ ucs }}</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">⏳</div>
+    <div class="stat-body">
+      <div class="stat-label">Fichas Pendentes</div>
+      <div class="stat-value">{{ fichasPend }}</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">✅</div>
+    <div class="stat-body">
+      <div class="stat-label">Fichas Aprovadas</div>
+      <div class="stat-value">{{ fichasAprov }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-2">
+  <div class="card-header">Acesso Rápido</div>
+  <div class="card-body">
+    <div class="quick-links">
+      <a href="/gestor/fichas?estado=submetida" class="quick-link">
+        <span class="ql-icon">👤</span><span>Validar fichas de aluno</span>
+      </a>
+      <a href="/gestor/cursos" class="quick-link">
+        <span class="ql-icon">🎓</span><span>Gerir cursos</span>
+      </a>
+      <a href="/gestor/ucs" class="quick-link">
+        <span class="ql-icon">📚</span><span>Gerir UCs</span>
+      </a>
+      <a href="/gestor/plano" class="quick-link">
+        <span class="ql-icon">🗓️</span><span>Planos de estudo</span>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

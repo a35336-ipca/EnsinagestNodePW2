@@ -1,0 +1,45 @@
+{# src/views/funcionario/dashboard.njk #}
+{% extends "../layout.njk" %}
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon">⏳</div>
+    <div class="stat-body">
+      <div class="stat-label">Matrículas Pendentes</div>
+      <div class="stat-value">{{ pendentes }}</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">✅</div>
+    <div class="stat-body">
+      <div class="stat-label">Matrículas Aprovadas</div>
+      <div class="stat-value">{{ aprovados }}</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">📊</div>
+    <div class="stat-body">
+      <div class="stat-label">Pautas Criadas</div>
+      <div class="stat-value">{{ pautas }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="card-row mt-2">
+  <div class="card">
+    <div class="card-header">Acesso Rápido</div>
+    <div class="card-body">
+      <div class="quick-links">
+        <a href="/funcionario/matriculas?estado=pendente" class="quick-link">
+          <span class="ql-icon">📋</span>
+          <span>Ver matrículas pendentes</span>
+        </a>
+        <a href="/funcionario/pautas" class="quick-link">
+          <span class="ql-icon">➕</span>
+          <span>Gerir pautas</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

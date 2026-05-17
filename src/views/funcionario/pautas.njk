@@ -1,0 +1,120 @@
+{# src/views/funcionario/pautas.njk #}
+{% extends "../layout.njk" %}
+{% block content %}
+
+{% if msg %}<div class="alert alert-success">✅ {{ msg }}</div>{% endif %}
+{% if erro %}<div class="alert alert-danger">⚠ Já existe uma pauta para esta UC, ano e época.</div>{% endif %}
+
+<div class="two-col-layout">
+  <!-- Coluna esquerda: criar + listar pautas -->
+  <div>
+    <div class="card mb-2">
+      <div class="card-header">Nova Pauta</div>
+      <div class="card-body">
+        <form method="POST" action="/funcionario/pautas/criar">
+          <div class="field">
+            <label>Unidade Curricular *</label>
+            <select name="uc_id" required>
+              <option value="">— Selecione —</option>
+              {% for u in ucs %}
+                <option value="{{ u._id }}">{{ u.nome }} ({{ u.codigo }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label>Ano Letivo *</label>
+            <select name="ano_letivo" required>
+              <option value="2024/2025">2024/2025</option>
+              <option value="2025/2026" selected>2025/2026</option>
+              <option value="2026/2027">2026/2027</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Época *</label>
+            <select name="epoca" required>
+              <option value="Normal">Normal</option>
+              <option value="Recurso">Recurso</option>
+              <option value="Especial">Especial</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">➕ Criar Pauta</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Pautas Existentes</div>
+      <div class="card-body p-0">
+        {% if pautas.length === 0 %}
+          <div class="empty-state">Nenhuma pauta criada ainda.</div>
+        {% else %}
+        <table class="table">
+          <thead>
+            <tr><th>UC</th><th>Ano</th><th>Época</th><th>Alunos</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for p in pautas %}
+            <tr class="{{ 'row-active' if pautaDetalhe and pautaDetalhe._id.toString() === p._id.toString() }}">
+              <td>{{ p.ucId.nome if p.ucId else '—' }}</td>
+              <td>{{ p.anoLetivo }}</td>
+              <td><span class="badge badge-epoca">{{ p.epoca }}</span></td>
+              <td>{{ p.totalAlunos }}</td>
+              <td><a href="?pauta={{ p._id }}" class="btn btn-sm btn-secondary">Ver notas</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Coluna direita: notas da pauta selecionada -->
+  <div>
+    {% if pautaDetalhe %}
+    <div class="card">
+      <div class="card-header">
+        Notas — {{ pautaDetalhe.ucId.nome }} · {{ pautaDetalhe.anoLetivo }} · {{ pautaDetalhe.epoca }}
+      </div>
+      <div class="card-body">
+        {% if avaliacoes.length === 0 %}
+          <div class="empty-state">Nenhum aluno inscrito nesta pauta.</div>
+        {% else %}
+        <form method="POST" action="/funcionario/pautas/notas">
+          <input type="hidden" name="pauta_id" value="{{ pautaDetalhe._id }}">
+          <table class="table">
+            <thead>
+              <tr><th>Aluno</th><th style="width:120px">Nota (0–20)</th></tr>
+            </thead>
+            <tbody>
+              {% for a in avaliacoes %}
+              <tr>
+                <td>{{ a.alunoId.nome if a.alunoId else '—' }}</td>
+                <td>
+                  <input type="number" name="nota_{{ a.alunoId._id }}"
+                    value="{{ a.notaFinal if a.notaFinal !== null else '' }}"
+                    min="0" max="20" step="1" class="input-nota">
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          <div class="form-actions mt-1">
+            <button type="submit" class="btn btn-primary">💾 Guardar Notas</button>
+          </div>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% else %}
+    <div class="card">
+      <div class="card-body text-center text-muted py-3">
+        Selecione uma pauta à esquerda para ver e editar as notas.
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

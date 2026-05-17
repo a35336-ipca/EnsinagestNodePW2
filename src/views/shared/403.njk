@@ -1,0 +1,10 @@
+{# src/views/shared/403.njk #}
+{% extends "../layout.njk" %}
+{% block content %}
+<div class="card text-center py-3">
+  <h1 style="font-size:4rem">🔒</h1>
+  <h2>Acesso Negado</h2>
+  <p class="text-muted mt-1">Não tem permissão para aceder a esta página.</p>
+  <a href="javascript:history.back()" class="btn btn-secondary mt-2">← Voltar</a>
+</div>
+{% endblock %}

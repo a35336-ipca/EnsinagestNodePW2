@@ -1,0 +1,37 @@
+{# src/views/aluno/estado.njk #}
+{% extends "../layout.njk" %}
+{% block content %}
+<div class="card">
+  <div class="card-header">Os Meus Pedidos de Matrícula</div>
+  <div class="card-body p-0">
+    {% if pedidos.length === 0 %}
+      <div class="empty-state">Ainda não submeteu nenhum pedido de matrícula.</div>
+    {% else %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Curso</th>
+          <th>Ano Letivo</th>
+          <th>Estado</th>
+          <th>Decisão por</th>
+          <th>Observações</th>
+          <th>Data</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pedidos %}
+        <tr>
+          <td>{{ p.cursoId.nome if p.cursoId else '—' }}</td>
+          <td>{{ p.anoLetivo }}</td>
+          <td><span class="badge badge-{{ p.estado }}">{{ p.estado | capitalize }}</span></td>
+          <td>{{ p.decididoPor.nome if p.decididoPor else '—' }}</td>
+          <td>{{ p.observacoes or '—' }}</td>
+          <td>{{ p.criadoEm | dateFmt }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

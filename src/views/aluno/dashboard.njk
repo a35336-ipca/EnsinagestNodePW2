@@ -1,0 +1,53 @@
+{# src/views/aluno/dashboard.njk #}
+{% extends "../layout.njk" %}
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon">📋</div>
+    <div class="stat-body">
+      <div class="stat-label">Estado da Ficha</div>
+      <div class="stat-value">
+        {% if ficha %}
+          <span class="badge badge-{{ ficha.estado }}">{{ ficha.estado | capitalize }}</span>
+        {% else %}
+          <span class="badge badge-rascunho">Por preencher</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">📝</div>
+    <div class="stat-body">
+      <div class="stat-label">Pedidos de Matrícula</div>
+      <div class="stat-value">{{ totalPedidos }}</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">✅</div>
+    <div class="stat-body">
+      <div class="stat-label">Matrículas Aprovadas</div>
+      <div class="stat-value">{{ aprovados }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-2">
+  <div class="card-header">Próximos passos</div>
+  <div class="card-body">
+    <ol class="steps-list">
+      <li class="{{ 'done' if ficha and ficha.estado !== 'rascunho' else '' }}">
+        Preencha e submeta a sua <a href="/aluno/ficha">Ficha de Aluno</a>.
+      </li>
+      <li class="{{ 'done' if ficha and ficha.estado === 'aprovada' else '' }}">
+        Aguarde a aprovação da ficha pelos Serviços Académicos.
+      </li>
+      <li>
+        Após aprovação, submeta um <a href="/aluno/matricula">Pedido de Matrícula</a>.
+      </li>
+      <li>
+        Consulte o <a href="/aluno/estado">Estado dos Pedidos</a> para acompanhar o processo.
+      </li>
+    </ol>
+  </div>
+</div>
+{% endblock %}
